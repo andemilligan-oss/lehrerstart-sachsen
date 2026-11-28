@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync('dist/calculator.js','utf8'),ctx);
+const check=(grades,pairs={})=>ctx.checkGrades(new Map(Object.entries(grades)),new Map(Object.entries(pairs)));
+assert.equal(check({Mathematik:5,Kunst:2}).possible,false);
+assert.equal(check({Mathematik:5,Physik:3},{Mathematik:'Physik'}).paired,true);
+const mixed=check({Kunst:5,Mathematik:5,Deutsch:3,Sport:2});
+assert.equal(mixed.proposal.get('Mathematik'),'Deutsch');assert.equal(mixed.proposal.get('Kunst'),'Sport');
+assert.equal(check({Deutsch:5,Mathematik:5,Chemie:1,Physik:1}).possible,false);
+assert.equal(check({Kunst:6,Deutsch:1}).possible,false);
+assert.equal(check({Kunst:5,Musik:5,Sport:5,Ethik:5}).possible,false);
+assert.equal(check({Kunst:5,Musik:5,Sport:3,Ethik:3},{Kunst:'Sport',Musik:'Sport'}).paired,false);
+console.log('Ausgleichsregeln und Probezuordnungen geprüft');
